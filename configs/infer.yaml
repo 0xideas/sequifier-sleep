@@ -1,5 +1,5 @@
 task: forecast
-artifact: {paths: [models/sleep-dropout.pt]}
+artifact: {paths: [models/sleep-raw-dropout.pt]}
 input:
   format: csv
   metadata_config_path: configs/metadata_configs/events.json

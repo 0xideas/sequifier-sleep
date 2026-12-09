@@ -52,7 +52,7 @@ def main():
         writer.writerow(["sequenceId", "itemPosition", "stage", "timeDelta"])
         for sequence_id, path in enumerate(recordings):
             for position, (stage, elapsed) in enumerate(stage_updates(path)):
-                writer.writerow([sequence_id, position, stage, math.log1p(elapsed)])
+                writer.writerow([sequence_id, position, stage, elapsed])
     temporary.replace(output)
 
 

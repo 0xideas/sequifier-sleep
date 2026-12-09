@@ -28,7 +28,7 @@ def read_events(pattern, name, position="targetItemPosition", *, part_prefix=Non
     columns = ["sequenceId", position, "stage", "timeDelta"]
     df = pd.concat([pd.read_csv(f, usecols=columns) for f in files], ignore_index=True)
     df = df.rename(columns={position: "itemPosition", "stage": name})
-    df[name + "_s"] = np.expm1(df.pop("timeDelta"))
+    df[name + "_s"] = df.pop("timeDelta")
     if df.empty or df[KEY].isna().any().any() or df.duplicated(KEY).any():
         raise ValueError(f"{ROWS[name]} needs unique recording and target positions: {pattern}")
     return df

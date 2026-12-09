@@ -1,5 +1,5 @@
 run:
-  model_name: sleep-dropout
+  model_name: sleep-raw-dropout
 model:
   execution: {context_length: 24}
   backbone:
