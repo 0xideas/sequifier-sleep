@@ -1,5 +1,5 @@
 run:
-  model_name: sleep-raw-dropout
+  model_name: sleep-raw-mse
 model:
   execution: {context_length: 24}
   backbone:
@@ -39,7 +39,7 @@ phases:
         events:
           losses:
             stage: {criterion: CrossEntropyLoss}
-            timeDelta: {criterion: L1Loss}
+            timeDelta: {criterion: MSELoss}
     evaluation:
       sources: [{source: events.validation}]
 plan: [fit]

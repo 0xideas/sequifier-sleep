@@ -1,5 +1,5 @@
 task: forecast
-artifact: {paths: [models/sleep-raw-dropout.pt]}
+artifact: {paths: [models/sleep-raw-mse.pt]}
 input:
   format: csv
   metadata_config_path: configs/metadata_configs/events.json
@@ -10,4 +10,4 @@ sample_from_distribution_columns: [stage]
 run:
   execution: {device: cpu, batch_size: 64}
   reproducibility: {seed: 1010}
-output: {path: outputs/predictions/sleep-raw-dropout/part-000-autoregressive-sampled.csv}
+output: {path: outputs/predictions/sleep-raw-mse/part-000-autoregressive-sampled.csv}

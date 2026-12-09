@@ -61,8 +61,10 @@ def load(args):
     if set(df.sequenceId) != ids:
         raise ValueError("A recording has no matching annotated and forecast positions.")
     seconds = df[[key + "_s" for key in ROWS]].to_numpy()
-    if not np.isfinite(seconds).all() or (seconds < 0).any():
-        raise ValueError("All plotted intervals must have finite, nonnegative durations.")
+    if not np.isfinite(seconds).all() or (df["actual_s"] < 0).any():
+        raise ValueError("Plotted intervals must be finite and observed durations must be nonnegative.")
+    forecast_seconds = ["one_s", "greedy_s", "sample_s"]
+    df[forecast_seconds] = df[forecast_seconds].clip(lower=0)
     if not df[list(ROWS)].isin(list(COLORS)).all().all():
         raise ValueError("Unrecognized sleep stage in matched data.")
     return df, len(eligible)
