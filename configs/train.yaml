@@ -1,11 +1,12 @@
 run:
-  model_name: sleep-mse
+  model_name: sleep-dropout
 model:
   execution: {context_length: 24}
   backbone:
     architecture:
       model_dim: 15
       num_layers: 1
+      dropout: 0.1
       attention: {num_heads: 3}
       feed_forward: {hidden_dim: 74}
   interfaces:
@@ -38,7 +39,7 @@ phases:
         events:
           losses:
             stage: {criterion: CrossEntropyLoss}
-            timeDelta: {criterion: MSELoss}
+            timeDelta: {criterion: L1Loss}
     evaluation:
       sources: [{source: events.validation}]
 plan: [fit]
