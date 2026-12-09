@@ -1,8 +1,6 @@
 task: forecast
-artifact: {paths: [models/sleep.pt]}
+artifact: {paths: [models/sleep-mse.pt]}
 input:
   format: csv
   metadata_config_path: configs/metadata_configs/events.json
   split: test
-output:
-  path: outputs/sleep-one-step/dense.csv

@@ -15,8 +15,14 @@ ROWS = {"actual": "Annotated", "one": "One step", "greedy": "Greedy rollout", "s
 COLORS = {"Wake": "#DCAA56", "N1": "#9CB6C9", "N2": "#468AA4", "N3": "#354C77", "REM": "#B56A93", "[other]": "#878787"}
 
 
-def read_events(pattern, name, position="targetItemPosition"):
-    files = sorted(glob(str(pattern)))
+def read_events(pattern, name, position="targetItemPosition", *, part_prefix=None):
+    if part_prefix is None:
+        files = sorted(glob(str(pattern)))
+    else:
+        directory = Path(pattern)
+        pattern = directory / f"{part_prefix}*.csv"
+        # All three forecast types share a directory. Only the part number may follow the prefix.
+        files = sorted(p for p in directory.glob(pattern.name) if p.stem[len(part_prefix):].isdigit())
     if not files:
         raise ValueError(f"Missing {ROWS[name]} data: {pattern}")
     columns = ["sequenceId", position, "stage", "timeDelta"]
@@ -29,14 +35,15 @@ def read_events(pattern, name, position="targetItemPosition"):
 
 
 def load(args):
-    dense = OUTPUTS / "predictions-dense" / args.model
-    one_dir = dense if any(dense.glob("part-*.csv")) else OUTPUTS / "predictions" / args.model
-    aligned = OUTPUTS / f"{args.model}-one-step"
-    ar = OUTPUTS / f"{args.model}-autoregressive"
-    one_pattern = aligned / "dense-part-*.csv" if any(aligned.glob("dense-part-*.csv")) else one_dir / "part-*.csv"
-    one = read_events(args.one_step or one_pattern, "one")
-    greedy = read_events(args.greedy or ar / "greedy-part-*.csv", "greedy")
-    sampled = read_events(args.sampled or ar / "sampled-part-*.csv", "sample")
+    directory = OUTPUTS / "predictions" / args.model
+    def forecast(override, name, prefix):
+        if override:
+            return read_events(override, name)
+        return read_events(directory, name, part_prefix=prefix)
+
+    one = forecast(args.one_step, "one", "part-")
+    greedy = forecast(args.greedy, "greedy", "part-000-autoregressive-part-")
+    sampled = forecast(args.sampled, "sample", "part-000-autoregressive-sampled-part-")
     ids = set(greedy.sequenceId)
     if set(sampled.sequenceId) != ids:
         # Older exports encoded 64 draws per recording; retain the first draw.

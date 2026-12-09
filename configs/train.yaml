@@ -1,5 +1,5 @@
 run:
-  model_name: sleep
+  model_name: sleep-mse
 model:
   execution: {context_length: 24}
   backbone:
@@ -38,7 +38,7 @@ phases:
         events:
           losses:
             stage: {criterion: CrossEntropyLoss}
-            timeDelta: {criterion: L1Loss}
+            timeDelta: {criterion: MSELoss}
     evaluation:
       sources: [{source: events.validation}]
 plan: [fit]
