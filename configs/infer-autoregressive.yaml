@@ -1,0 +1,13 @@
+task: forecast
+artifact: {paths: [models/sleep.pt]}
+input:
+  format: csv
+  metadata_config_path: configs/metadata_configs/events.json
+  split: test
+assertions: {context_length: 24, prediction_length: 1, target_offset: 1}
+# The longest test recording has 142 annotated changes after its seed.
+generation_steps: 142
+run:
+  execution: {device: cpu, batch_size: 64}
+  reproducibility: {seed: 1010}
+output: {path: outputs/sleep-autoregressive/greedy.csv}

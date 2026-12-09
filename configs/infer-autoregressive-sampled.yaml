@@ -1,0 +1,13 @@
+task: forecast
+artifact: {paths: [models/sleep.pt]}
+input:
+  format: csv
+  metadata_config_path: configs/metadata_configs/events.json
+  split: test
+assertions: {context_length: 24, prediction_length: 1, target_offset: 1}
+generation_steps: 142
+sample_from_distribution_columns: [stage]
+run:
+  execution: {device: cpu, batch_size: 64}
+  reproducibility: {seed: 1010}
+output: {path: outputs/sleep-autoregressive/sampled.csv}

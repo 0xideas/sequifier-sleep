@@ -2,7 +2,11 @@ preprocessing_data_path: data/events.csv
 split_method: between_sequence
 real_columns: [timeDelta]
 categorical_columns: [stage]
+
+write_format: csv
+window_stride: 1
+max_target_offset: 1
 splits:
-  train: {fraction: 0.8, window_length: 25}
+  train:      {fraction: 0.8, window_length: 25}
   validation: {fraction: 0.1, window_length: 25}
-  test: {fraction: 0.1, window_length: 25}
+  test:       {fraction: 0.1, window_length: 25}

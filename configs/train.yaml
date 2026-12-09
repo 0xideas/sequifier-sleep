@@ -20,11 +20,11 @@ model:
 datasets:
   events:
     sources:
-      table: {type: prepared, metadata_config_path: configs/metadata_configs/events.json}
+      table: {type: prepared, metadata_config_path: configs/metadata_configs/events.json, read_format: csv}
 phases:
   fit:
     algorithm: supervised
-    budget: {epochs: 1000}
+    budget: {epochs: 100}
     optimization:
       model:
         learning_rate: 0.0003
