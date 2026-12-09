@@ -1,0 +1,44 @@
+run:
+  model_name: sleep
+model:
+  execution: {context_length: 24}
+  backbone:
+    architecture:
+      model_dim: 15
+      num_layers: 1
+      attention: {num_heads: 3}
+      feed_forward: {hidden_dim: 74}
+  interfaces:
+    series:
+      input_columns: [stage, timeDelta]
+      target_columns: [stage, timeDelta]
+      ingestion:
+        type: embedding
+        output_dim: 15
+        feature_embedding_dims: {stage: 10, timeDelta: 5}
+      decoder: {type: linear, prediction_length: 1}
+datasets:
+  events:
+    sources:
+      table: {type: prepared, metadata_config_path: configs/metadata_configs/events.json}
+phases:
+  fit:
+    algorithm: supervised
+    budget: {epochs: 1000}
+    optimization:
+      model:
+        learning_rate: 0.0003
+        scheduler:
+          name: OneCycleLR
+          arguments: {max_lr: 0.0003, pct_start: 0.1,  div_factor: 25.0, final_div_factor: 1000.0}
+        scheduler_step_on: optimizer_step
+    sources: [{source: events.train}]
+    learning:
+      datasets:
+        events:
+          losses:
+            stage: {criterion: CrossEntropyLoss}
+            timeDelta: {criterion: L1Loss}
+    evaluation:
+      sources: [{source: events.validation}]
+plan: [fit]

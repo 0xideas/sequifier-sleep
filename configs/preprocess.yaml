@@ -1,0 +1,8 @@
+preprocessing_data_path: data/events.csv
+split_method: between_sequence
+real_columns: [timeDelta]
+categorical_columns: [stage]
+splits:
+  train: {fraction: 0.8, window_length: 25}
+  validation: {fraction: 0.1, window_length: 25}
+  test: {fraction: 0.1, window_length: 25}

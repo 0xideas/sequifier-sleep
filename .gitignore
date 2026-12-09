@@ -1,0 +1,9 @@
+models/
+logs/
+checkpoints/
+outputs/
+data/
+state/
+.DS_Store
+configs/metadata_configs/.sequifier-preprocessing/
+__pycache__
