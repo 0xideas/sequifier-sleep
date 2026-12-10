@@ -15,28 +15,35 @@ ROWS = {"actual": "Annotated", "one": "One step", "greedy": "Greedy rollout", "s
 COLORS = {"Wake": "#DCAA56", "N1": "#9CB6C9", "N2": "#468AA4", "N3": "#354C77", "REM": "#B56A93", "[other]": "#878787"}
 
 
-def read_events(pattern, name, position="targetItemPosition"):
-    files = sorted(glob(str(pattern)))
+def read_events(pattern, name, position="targetItemPosition", *, part_prefix=None):
+    if part_prefix is None:
+        files = sorted(glob(str(pattern)))
+    else:
+        directory = Path(pattern)
+        pattern = directory / f"{part_prefix}*.csv"
+        # All three forecast types share a directory. Only the part number may follow the prefix.
+        files = sorted(p for p in directory.glob(pattern.name) if p.stem[len(part_prefix):].isdigit())
     if not files:
         raise ValueError(f"Missing {ROWS[name]} data: {pattern}")
     columns = ["sequenceId", position, "stage", "timeDelta"]
     df = pd.concat([pd.read_csv(f, usecols=columns) for f in files], ignore_index=True)
     df = df.rename(columns={position: "itemPosition", "stage": name})
-    df[name + "_s"] = np.expm1(df.pop("timeDelta"))
+    df[name + "_s"] = df.pop("timeDelta")
     if df.empty or df[KEY].isna().any().any() or df.duplicated(KEY).any():
         raise ValueError(f"{ROWS[name]} needs unique recording and target positions: {pattern}")
     return df
 
 
 def load(args):
-    dense = OUTPUTS / "predictions-dense" / args.model
-    one_dir = dense if any(dense.glob("part-*.csv")) else OUTPUTS / "predictions" / args.model
-    aligned = OUTPUTS / f"{args.model}-one-step"
-    ar = OUTPUTS / f"{args.model}-autoregressive"
-    one_pattern = aligned / "dense-part-*.csv" if any(aligned.glob("dense-part-*.csv")) else one_dir / "part-*.csv"
-    one = read_events(args.one_step or one_pattern, "one")
-    greedy = read_events(args.greedy or ar / "greedy-part-*.csv", "greedy")
-    sampled = read_events(args.sampled or ar / "sampled-part-*.csv", "sample")
+    directory = OUTPUTS / "predictions" / args.model
+    def forecast(override, name, prefix):
+        if override:
+            return read_events(override, name)
+        return read_events(directory, name, part_prefix=prefix)
+
+    one = forecast(args.one_step, "one", "part-")
+    greedy = forecast(args.greedy, "greedy", "part-000-autoregressive-part-")
+    sampled = forecast(args.sampled, "sample", "part-000-autoregressive-sampled-part-")
     ids = set(greedy.sequenceId)
     if set(sampled.sequenceId) != ids:
         # Older exports encoded 64 draws per recording; retain the first draw.
@@ -54,8 +61,10 @@ def load(args):
     if set(df.sequenceId) != ids:
         raise ValueError("A recording has no matching annotated and forecast positions.")
     seconds = df[[key + "_s" for key in ROWS]].to_numpy()
-    if not np.isfinite(seconds).all() or (seconds < 0).any():
-        raise ValueError("All plotted intervals must have finite, nonnegative durations.")
+    if not np.isfinite(seconds).all() or (df["actual_s"] < 0).any():
+        raise ValueError("Plotted intervals must be finite and observed durations must be nonnegative.")
+    forecast_seconds = ["one_s", "greedy_s", "sample_s"]
+    df[forecast_seconds] = df[forecast_seconds].clip(lower=0)
     if not df[list(ROWS)].isin(list(COLORS)).all().all():
         raise ValueError("Unrecognized sleep stage in matched data.")
     return df, len(eligible)

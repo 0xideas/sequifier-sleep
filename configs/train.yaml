@@ -6,6 +6,7 @@ model:
     architecture:
       model_dim: 15
       num_layers: 1
+      dropout: 0.1
       attention: {num_heads: 3}
       feed_forward: {hidden_dim: 74}
   interfaces:
@@ -38,7 +39,7 @@ phases:
         events:
           losses:
             stage: {criterion: CrossEntropyLoss}
-            timeDelta: {criterion: L1Loss}
+            timeDelta: {criterion: MSELoss}
     evaluation:
       sources: [{source: events.validation}]
 plan: [fit]
