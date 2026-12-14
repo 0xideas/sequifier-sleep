@@ -1,4 +1,4 @@
-# sequifier-sleep
+# Modelling sleep phases with sequifier
 
 The task is to model **sleep stage transitions and how long each period lasts** from overnight human sleep recordings. It's a nice problem for getting a feel for sequifier because each event mixes a category (which sleep stage was entered) and a continuous number (how many seconds had passed since the previous transition), and you can go from raw files to trained Transformer forecasts and trajectory plots in just a few commands.
 
